@@ -27,7 +27,7 @@ export function initCharacter(app: Application, characterDescription: CharacterD
     container.addChild(moved);
     moved.addChild(characterContainer)
     characterContainer.addChild(character)
-    character.anchor.y=1
+    character.anchor.y = 1
     container.x = characterDescription.xBlock * BLOCK_BASIC_SIZE
     container.y = app.renderer.height + .5 * BLOCK_BASIC_SIZE
     app.stage.addChild(container)
@@ -54,9 +54,9 @@ export function initCharacter(app: Application, characterDescription: CharacterD
 
 function addCharacterAnimation(character: Sprite) {
     gsap.fromTo(character, {
-        y: BLOCK_BASIC_SIZE / 5
+        y: 0
     }, {
-        y: 0,
+        y: - BLOCK_BASIC_SIZE / 5,
         repeat: -1,
         yoyo: true,
         duration: .2
