@@ -2,43 +2,36 @@ import { Application, Assets, Sprite } from "pixi.js"
 import assets from "../assets"
 import { addBackground } from '../levelTools/background'
 import { initGround } from '../levelTools/ground'
+import { initCharacter } from '../levelTools/character';
 
 export default async (app: Application) => {
     console.log('loading example level');
     await Assets.init({ manifest: assets, basePath: './assets' })
     await addSky(app);
+    await addGround(app);
+    await addCharacter(app);
 }
 
 async function addSky(app: Application) {
-    const bundles = await Assets.loadBundle(['skyBackground', 'ground'])
-    await addBackground(app, bundles.skyBackground.sky)
+    const bundle = await Assets.loadBundle('skyBackground')
+    await addBackground(app, bundle.sky)
+}
+
+async function addGround (app: Application) {
+    const bundle = await Assets.loadBundle('ground')
+
     const ground = await initGround(app, () => {
         return {
             blocks: [
                 {
                     solid: true,
-                    texture: bundles.ground.dirt1
+                    texture: bundle.dirt1
                 }, {
                     solid: true,
-                    texture: bundles.ground.dirt2
+                    texture: bundle.dirt2
                 }, {
                     solid: true,
-                    texture: bundles.ground.dirt1
-                }, {
-                    solid: true,
-                    texture: bundles.ground.dirt2
-                }, {
-                    solid: true,
-                    texture: bundles.ground.dirt1
-                }, {
-                    solid: true,
-                    texture: bundles.ground.dirt2
-                }, {
-                    solid: true,
-                    texture: Math.random() > .5 ? bundles.ground.water : bundles.ground.dirt1
-                }, {
-                    solid: true,
-                    texture: bundles.ground.waterTop
+                    texture: bundle.dirtTop
                 }
             ]
         }
@@ -46,4 +39,19 @@ async function addSky(app: Application) {
     setTimeout(()=>ground.resume(), 2000)
     setTimeout(()=>ground.pause(), 4000)
     setTimeout(()=>ground.resume(), 6000)
+}
+
+async function addCharacter(app: Application) {
+    const bundles = await Assets.loadBundle(['characters', 'ground'])
+    const character = initCharacter(app, {
+        characterTexture: bundles.characters.sheep,
+        placedBlockTexture: bundles.ground.gold,
+        ongameover: function () {
+            throw new Error("Function not implemented.");
+        },
+        xBlock: 3,
+        initialHeight: 3
+    })
+
+    document.body.addEventListener('click', ()=>{character.addBlock()})
 }

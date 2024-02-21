@@ -1,7 +1,6 @@
 import { Application, Sprite, Container, Texture } from 'pixi.js';
 import gsap from 'gsap';
-
-const BLOCK_BASIC_SIZE = Math.min(window.innerWidth, window.innerHeight) / 9.5;
+import { BLOCK_BASIC_SIZE } from './common'
 
 export async function initGround(app: Application, generator: GroundGenerator, moveDuration: number) {
     let ground = new Container()

@@ -1,0 +1,1 @@
+export const BLOCK_BASIC_SIZE = Math.min(window.innerWidth, window.innerHeight) / 9.5;
