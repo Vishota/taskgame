@@ -23,17 +23,6 @@ function loadGroundColumn(ground: Container, generator: GroundGenerator) {
     column.x = state.loadedColumns++ * BLOCK_BASIC_SIZE
 }
 
-function makeGroundContainer(columns: Container[]): Container {
-    const container = new Container()
-
-    columns.forEach((column, i) => {
-        column.x = i * BLOCK_BASIC_SIZE
-        container.addChild(column);
-    })
-
-    return container
-}
-
 function makeGroundColumnContainer(column: GroundColumnDescription): Container {
     const container = new Container()
 
@@ -48,12 +37,6 @@ function makeGroundColumnContainer(column: GroundColumnDescription): Container {
     return container
 }
 
-/**
- * @param ground 
- * @param moveDuration 
- * @param generator 
- * @returns function that stops movement
- */
 function makeMovement(ground: Container, moveDuration: number, generator: GroundGenerator): {
     resume: () => any,
     pause: () => any
