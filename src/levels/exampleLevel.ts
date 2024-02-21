@@ -8,8 +8,8 @@ export default async (app: Application) => {
     console.log('loading example level');
     await Assets.init({ manifest: assets, basePath: './assets' })
     await addSky(app);
-    await addGround(app);
     await addCharacter(app);
+    await addGround(app);
 }
 
 async function addSky(app: Application) {
@@ -31,7 +31,13 @@ async function addGround (app: Application) {
                     texture: bundle.dirt2
                 }, {
                     solid: true,
-                    texture: bundle.dirtTop
+                    texture: bundle.dirtTop,
+                    transformSprite: sprite => {
+                        sprite.scale.x *= 1.05
+                        sprite.scale.y *= 1.2
+                        sprite.zIndex = 10
+                        return sprite
+                    }
                 }
             ]
         }

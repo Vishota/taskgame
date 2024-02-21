@@ -26,10 +26,11 @@ function makeGroundColumnContainer(column: GroundColumnDescription): Container {
     const container = new Container()
 
     column.blocks.forEach((block, i) => {
-        const sprite = new Sprite(block.texture)
+        let sprite = new Sprite(block.texture)
         sprite.setTransform(0, -i * BLOCK_BASIC_SIZE)
         sprite.anchor.y = 1
         sprite.height = sprite.width = BLOCK_BASIC_SIZE
+    if (block.transformSprite) sprite = block.transformSprite(sprite)
         container.addChild(sprite);
     })
 
@@ -77,7 +78,8 @@ function calculateVisibleBlocks(app: Application) {
 
 type GroundBlockDescription = {
     solid: boolean,
-    texture: Texture
+    texture: Texture,
+    transformSprite?: (sprite: Sprite) => Sprite
 }
 type GroundColumnDescription = {
     blocks: GroundBlockDescription[]
