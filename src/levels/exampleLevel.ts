@@ -12,7 +12,7 @@ export default async (app: Application) => {
 async function addSky(app: Application) {
     const bundles = await Assets.loadBundle(['skyBackground', 'ground'])
     await addBackground(app, bundles.skyBackground.sky)
-    await initGround(app, () => {
+    const ground = await initGround(app, () => {
         return {
             blocks: [
                 {
@@ -43,4 +43,7 @@ async function addSky(app: Application) {
             ]
         }
     }, .3)
+    setTimeout(()=>ground.resume(), 2000)
+    setTimeout(()=>ground.pause(), 4000)
+    setTimeout(()=>ground.resume(), 6000)
 }

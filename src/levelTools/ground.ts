@@ -3,53 +3,24 @@ import gsap from 'gsap';
 
 const BLOCK_BASIC_SIZE = Math.min(window.innerWidth, window.innerHeight) / 9.5;
 
-export type GroundBlockDescription = {
-    solid: boolean,
-    texture: Texture
-}
-export type GroundColumnDescription = {
-    blocks: GroundBlockDescription[]
-}
-export type GroundGenerator = () => GroundColumnDescription
-
 export async function initGround(app: Application, generator: GroundGenerator, moveDuration: number) {
-    const calculateVisibleBlocks = () => Math.ceil(app.renderer.width / BLOCK_BASIC_SIZE) + 1
-    const move = () => {
-        gsap.to(ground, {
-            duration: moveDuration,
-            x: ground.x - BLOCK_BASIC_SIZE,
-            ease: 'none',
-            stagger: {
-                onComplete: () => {
-                    // ground.x = 0;
-                    ground.children.shift()
-                    move()
-                    loadGroundColumn(ground, generator)
-                }
-            }
-        });
-    }
     let ground = new Container()
-    const fillScreen = () => {
-        const target = calculateVisibleBlocks()
-        while(ground.children.length < target) loadGroundColumn(ground, generator)
-    }
-
-    fillScreen()
-    move()
-
-
+    fillScreen(app, ground, generator)
     ground.x = 0;
     ground.y = app.renderer.height + .5 * BLOCK_BASIC_SIZE
-    setInterval(() => console.log(ground.children), 100);
-
     app.stage.addChild(ground)
+
+    return makeMovement(ground, moveDuration, generator)
 }
 
-let loadedBlocks = 0;
+
+let state = {
+    loadedColumns: 0
+}
+
 function loadGroundColumn(ground: Container, generator: GroundGenerator) {
     const column = ground.addChild(makeGroundColumnContainer(generator()))
-    column.x = loadedBlocks++ * BLOCK_BASIC_SIZE
+    column.x = state.loadedColumns++ * BLOCK_BASIC_SIZE
 }
 
 function makeGroundContainer(columns: Container[]): Container {
@@ -76,3 +47,57 @@ function makeGroundColumnContainer(column: GroundColumnDescription): Container {
 
     return container
 }
+
+/**
+ * @param ground 
+ * @param moveDuration 
+ * @param generator 
+ * @returns function that stops movement
+ */
+function makeMovement(ground: Container, moveDuration: number, generator: GroundGenerator): {
+    resume: () => any,
+    pause: () => any
+} {
+    let animation: ReturnType<typeof gsap.to> = null as any
+
+    const move = () => {
+        animation = gsap.to(ground, {
+            duration: moveDuration,
+            x: ground.x - BLOCK_BASIC_SIZE,
+            ease: 'none',
+            stagger: {
+                onComplete: () => {
+                    console.log('completed');
+                    ground.children.shift()
+                    loadGroundColumn(ground, generator)
+                    move()
+                }
+            }
+        });
+    }
+    move()
+    animation.pause()
+
+    return {
+        resume: () => { animation.resume() },
+        pause: () => { animation.pause() }
+    }
+}
+
+function fillScreen(app: Application, ground: Container, generator: GroundGenerator) {
+    const target = calculateVisibleBlocks(app)
+    while (ground.children.length < target) loadGroundColumn(ground, generator)
+}
+
+function calculateVisibleBlocks(app: Application) {
+    return Math.ceil(app.renderer.width / BLOCK_BASIC_SIZE) + 1
+}
+
+type GroundBlockDescription = {
+    solid: boolean,
+    texture: Texture
+}
+type GroundColumnDescription = {
+    blocks: GroundBlockDescription[]
+}
+type GroundGenerator = () => GroundColumnDescription
