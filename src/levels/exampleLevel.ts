@@ -35,7 +35,7 @@ async function addSky(app: Application) {
                     texture: bundles.ground.dirt2
                 }, {
                     solid: true,
-                    texture: bundles.ground.water
+                    texture: Math.random() > .5 ? bundles.ground.water : bundles.ground.dirt1
                 }, {
                     solid: true,
                     texture: bundles.ground.waterTop

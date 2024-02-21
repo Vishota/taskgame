@@ -1,6 +1,8 @@
 import { Application, Sprite, Container, Texture } from 'pixi.js';
 import gsap from 'gsap';
 
+const BLOCK_BASIC_SIZE = Math.min(window.innerWidth, window.innerHeight) / 9.5;
+
 export type GroundBlockDescription = {
     solid: boolean,
     texture: Texture
@@ -9,9 +11,6 @@ export type GroundColumnDescription = {
     blocks: GroundBlockDescription[]
 }
 export type GroundGenerator = () => GroundColumnDescription
-
-
-const BLOCK_BASIC_SIZE = Math.min(window.innerWidth, window.innerHeight) / 9.5;
 
 export async function initGround(app: Application, generator: GroundGenerator, moveDuration: number) {
     const calculateVisibleBlocks = () => Math.ceil(app.renderer.width / BLOCK_BASIC_SIZE) + 1
@@ -25,16 +24,18 @@ export async function initGround(app: Application, generator: GroundGenerator, m
                     // ground.x = 0;
                     ground.children.shift()
                     move()
-
+                    loadGroundColumn(ground, generator)
                 }
             }
         });
     }
+    let ground = new Container()
+    const fillScreen = () => {
+        const target = calculateVisibleBlocks()
+        while(ground.children.length < target) loadGroundColumn(ground, generator)
+    }
 
-    let preloaded = []
-    for (let i = 0; i < calculateVisibleBlocks(); i++) preloaded.push(makeGroundColumnContainer(generator()))
-    let ground = makeGroundContainer(preloaded)
-
+    fillScreen()
     move()
 
 
@@ -45,8 +46,10 @@ export async function initGround(app: Application, generator: GroundGenerator, m
     app.stage.addChild(ground)
 }
 
+let loadedBlocks = 0;
 function loadGroundColumn(ground: Container, generator: GroundGenerator) {
-    ground.addChild(makeGroundColumnContainer(generator()))
+    const column = ground.addChild(makeGroundColumnContainer(generator()))
+    column.x = loadedBlocks++ * BLOCK_BASIC_SIZE
 }
 
 function makeGroundContainer(columns: Container[]): Container {
