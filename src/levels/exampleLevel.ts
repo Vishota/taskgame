@@ -57,7 +57,13 @@ async function addCharacter(app: Application) {
         initialHeight: 10
     })
     setTimeout(()=>{
-        character.updateHeight(3)
+        character.updateHeight(5)
     }, 2000)
+    setTimeout(()=>{
+        character.updateHeight(3)
+    }, 4000)
+    setTimeout(()=>{
+        character.updateHeight(6)
+    }, 8000)
     document.body.addEventListener('click', ()=>{character.addBlock()})
 }
