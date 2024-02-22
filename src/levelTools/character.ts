@@ -1,5 +1,5 @@
 import { Application, Container, Sprite, Texture } from "pixi.js";
-import gsap from 'gsap';
+import gsap, { Expo, Elastic } from 'gsap';
 import { BLOCK_BASIC_SIZE } from "./common";
 
 type CharacterDescription = {
@@ -40,11 +40,12 @@ export function initCharacter(app: Application, characterDescription: CharacterD
     }
     function addBlock() {
         const newBlock = new Sprite(characterDescription.placedBlockTexture)
-        newBlock.height = newBlock.width = BLOCK_BASIC_SIZE
+        newBlock.width = BLOCK_BASIC_SIZE
         newBlock.y = - (blocksUnderCharacter + height) * BLOCK_BASIC_SIZE
         newBlock.anchor.y = 1
         blocksUnderCharacter++
         characterContainer.y = - (blocksUnderCharacter + height) * BLOCK_BASIC_SIZE
+        gsap.fromTo(newBlock, { height: 0 }, { height: BLOCK_BASIC_SIZE, duration: .3, ease: Elastic.easeOut })
         moved.addChild(newBlock)
     }
     return {
