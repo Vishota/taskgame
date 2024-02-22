@@ -1,6 +1,6 @@
 import { Application, Container, Sprite, Texture } from "pixi.js";
 import gsap, { Expo, Elastic } from 'gsap';
-import { BLOCK_BASIC_SIZE } from "./common";
+import { BLOCKS_ON_SCREEN, BLOCK_BASIC_SIZE } from "./common";
 
 type CharacterDescription = {
     characterTexture: Texture,
@@ -22,7 +22,7 @@ export function initCharacter(app: Application, characterDescription: CharacterD
     const characterContainer = new Container()
 
     let blocksUnderCharacter = 0;
-    let height = 0;
+    let height = characterDescription.initialHeight;
 
     container.addChild(moved);
     moved.addChild(characterContainer)
@@ -32,19 +32,22 @@ export function initCharacter(app: Application, characterDescription: CharacterD
     container.y = app.renderer.height + .5 * BLOCK_BASIC_SIZE
     app.stage.addChild(container)
     addCharacterAnimation(character)
-    updateHeight(characterDescription.initialHeight)
+    updateHeight(height)
     character.height = character.width = BLOCK_BASIC_SIZE
 
     function updateHeight(height: number) {
         moved.y = - BLOCK_BASIC_SIZE * height
     }
     function addBlock() {
+        console.log(blocksUnderCharacter + height, BLOCKS_ON_SCREEN - 2);
+
+        if (blocksUnderCharacter + height == BLOCKS_ON_SCREEN - 2) return
         const newBlock = new Sprite(characterDescription.placedBlockTexture)
         newBlock.width = BLOCK_BASIC_SIZE
-        newBlock.y = - (blocksUnderCharacter + height) * BLOCK_BASIC_SIZE
+        newBlock.y = - blocksUnderCharacter * BLOCK_BASIC_SIZE
         newBlock.anchor.y = 1
         blocksUnderCharacter++
-        characterContainer.y = - (blocksUnderCharacter + height) * BLOCK_BASIC_SIZE
+        characterContainer.y =- blocksUnderCharacter * BLOCK_BASIC_SIZE
         gsap.fromTo(newBlock, { height: 0 }, { height: BLOCK_BASIC_SIZE, duration: .3, ease: Elastic.easeOut })
         moved.addChild(newBlock)
     }
