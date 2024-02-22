@@ -6,7 +6,7 @@ export async function initGround(app: Application, generator: GroundGenerator, m
     let ground = new Container()
     fillScreen(app, ground, generator)
     ground.x = 0;
-    ground.y = app.renderer.height + .5 * BLOCK_BASIC_SIZE
+    ground.y = window.innerHeight + .5 * BLOCK_BASIC_SIZE
     app.stage.addChild(ground)
 
     return makeMovement(ground, moveDuration, generator)
@@ -73,7 +73,7 @@ function fillScreen(app: Application, ground: Container, generator: GroundGenera
 }
 
 function calculateVisibleBlocks(app: Application) {
-    return Math.ceil(app.renderer.width / BLOCK_BASIC_SIZE) + 1
+    return Math.ceil(window.innerWidth / BLOCK_BASIC_SIZE) + 1
 }
 
 type GroundBlockDescription = {
