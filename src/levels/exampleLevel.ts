@@ -42,9 +42,7 @@ async function addGround (app: Application) {
             ]
         }
     }, .3)
-    setTimeout(()=>ground.resume(), 2000)
-    setTimeout(()=>ground.pause(), 4000)
-    setTimeout(()=>ground.resume(), 6000)
+    ground.resume()
 }
 
 async function addCharacter(app: Application) {
@@ -56,8 +54,10 @@ async function addCharacter(app: Application) {
             throw new Error("Function not implemented.");
         },
         xBlock: 3,
-        initialHeight: 3
+        initialHeight: 10
     })
-
+    setTimeout(()=>{
+        character.updateHeight(3)
+    }, 2000)
     document.body.addEventListener('click', ()=>{character.addBlock()})
 }

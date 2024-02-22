@@ -1,6 +1,7 @@
 import { Application, Container, Sprite, Texture } from "pixi.js";
-import gsap, { Expo, Elastic } from 'gsap';
+import gsap, { Power2, Elastic } from 'gsap';
 import { BLOCKS_ON_SCREEN, BLOCK_BASIC_SIZE } from "./common";
+import { delay } from '../misc'
 
 type CharacterDescription = {
     characterTexture: Texture,
@@ -17,7 +18,7 @@ export function initCharacter(app: Application, characterDescription: CharacterD
     updateHeight: (height: number) => any
 } {
     const characterElements = createCharacter(characterDescription)
-    const { container, moved, character, characterContainer } = characterElements
+    const { container, character, characterContainer } = characterElements
     const { updateHeight, addBlock } = initCharacterPhysics(characterElements, characterDescription)
     addCharacterAnimation(character)
 
@@ -26,18 +27,17 @@ export function initCharacter(app: Application, characterDescription: CharacterD
     updateHeight(characterDescription.initialHeight)
 
     return {
-        addBlock
+        addBlock,
+        updateHeight
     } as any
 }
 
 function createCharacter(characterDescription: CharacterDescription) {
     const container = new Container();
-    const moved = new Container();
     const character = new Sprite(characterDescription.characterTexture);
     const characterContainer = new Container()
 
-    container.addChild(moved);
-    moved.addChild(characterContainer)
+    container.addChild(characterContainer)
     characterContainer.addChild(character)
 
     character.anchor.y = 1
@@ -46,30 +46,45 @@ function createCharacter(characterDescription: CharacterDescription) {
 
     return {
         container,
-        moved,
         character,
         characterContainer
     }
 }
 
 function initCharacterPhysics(characterElements: ReturnType<typeof createCharacter>, characterDescription: CharacterDescription) {
-    const { container, moved, character, characterContainer } = characterElements
+    const { container, character, characterContainer } = characterElements
     let blocksUnderCharacter = 0;
     let height = characterDescription.initialHeight;
     container.y = window.innerHeight + .5 * BLOCK_BASIC_SIZE
-    function updateHeight(height: number) {
-        moved.y = - BLOCK_BASIC_SIZE * height
+
+    characterContainer.y = - (height + blocksUnderCharacter) * BLOCK_BASIC_SIZE
+
+    function updateHeight(newHeight: number) {
+        const delta = newHeight - height;
+        if (!delta) return
+        height = newHeight
+        if (delta < 0) {
+            const fallingContainers = container.children.sort((a, b) => b.y - a.y)
+            fallingContainers.forEach(async (c, i) => {
+                await delay(i * 100)
+                gsap.to(c, {
+                    y: c.y - BLOCK_BASIC_SIZE * delta,
+                    duration: .5,
+                    ease: Power2.easeInOut
+                })
+            })
+        }
     }
     function addBlock() {
         if (blocksUnderCharacter + height == BLOCKS_ON_SCREEN - 2) return
         const newBlock = new Sprite(characterDescription.placedBlockTexture)
         newBlock.width = BLOCK_BASIC_SIZE
-        newBlock.y = - blocksUnderCharacter * BLOCK_BASIC_SIZE
+        newBlock.y = - (height + blocksUnderCharacter) * BLOCK_BASIC_SIZE
         newBlock.anchor.y = 1
         blocksUnderCharacter++
-        characterContainer.y = - blocksUnderCharacter * BLOCK_BASIC_SIZE
+        characterContainer.y = - (height + blocksUnderCharacter) * BLOCK_BASIC_SIZE
         gsap.fromTo(newBlock, { height: 0 }, { height: BLOCK_BASIC_SIZE, duration: .3, ease: Elastic.easeOut })
-        moved.addChild(newBlock)
+        container.addChild(newBlock)
     }
     return {
         addBlock,
