@@ -3,7 +3,7 @@
  */
 
 import gsap, { Power2 } from "gsap";
-import { Container, DisplayObject, Sprite, Texture } from "pixi.js"
+import { Container, DisplayObject, Sprite, Texture, ColorMatrixFilter } from "pixi.js"
 
 type CharacterSettings = {
     characterTexture: Texture,
@@ -48,7 +48,7 @@ export default class Character {
         if (height == this._height) return
         if (this._height > height) {
             console.log('falling', this._height, height);
-            
+
             this._height = height
             this.animatedDrop()
         }
@@ -56,17 +56,34 @@ export default class Character {
     collide(height: number, currentColumn: Container) {
         if (this._height < height) {
             console.log('rising', this._height, height);
-            
-            for(let i = this._height; i < height; i++) {
+
+            for (let i = this._height; i < height; i++) {
                 // bug: if block is destroyed while falling, game freezes
                 const shifted = this.blocks.shift()
-                if(!shifted) {
+                if (!shifted) {
                     this.onGameOver();
                     return
                 }
+                let filter = new ColorMatrixFilter()
+                filter.matrix = [
+                    1, 0, 0, 0, 1,
+                    0, 1, 0, 0, 1,
+                    0, 0, 1, 0, 1,
+                    0, 0, 0, 1, 0
+                ];
                 currentColumn.addChild(shifted)
+                shifted.filters = [filter]
+                gsap.to(filter.matrix, {
+                    4: 0,
+                    9: 0,
+                    14: 0,
+                    duration: .2,
+                    stagger: {
+                        onComplete: () => { shifted.filters = [] }
+                    }
+                })
             }
-    
+
             this._height = height
             // set character y also
         }
