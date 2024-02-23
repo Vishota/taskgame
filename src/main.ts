@@ -29,6 +29,7 @@ export default async () => {
             // }
             return blocks
         },
-        background: bundles.skyBackground.sky
+        background: bundles.skyBackground.sky,
+        secondsForBlock: .5
     }))
 }
