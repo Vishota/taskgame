@@ -11,7 +11,8 @@ type LevelSettings = {
         texture: Texture,
         screenTimeS: number,
         yRelativePosition: number,
-        yAnchor: number
+        yAnchor: number,
+        spriteTransformer?: (sprite: Sprite) => Sprite
     }[]
     characterLeftBlocksOffset: number,
     blockSize: number,
@@ -81,7 +82,8 @@ export default class Level implements Loadable {
     private initParallax() {
         if (!this.settings.parallaxObjects) return
         this.settings.parallaxObjects.forEach(p => {
-            const sprite = new Sprite(p.texture)
+            let sprite = new Sprite(p.texture)
+            if(p.spriteTransformer) sprite = p.spriteTransformer(sprite)
             sprite.anchor.y = p.yAnchor
             sprite.y = (this.app?.pixiApplication.renderer.height || 0) * p.yRelativePosition
             gsap.fromTo(sprite, {
@@ -135,7 +137,6 @@ export default class Level implements Loadable {
     }
     private spawnedColumnsCount = 0
     private spawnGroundColumn() {
-
         const container = new Container();
         const generatedBlocks = this.settings.generator(container)
         this.stageElements.blocks.push([])

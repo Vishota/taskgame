@@ -45,10 +45,60 @@ export default async () => {
         character,
         parallaxObjects: [
             {
-                screenTimeS: 2,
+                screenTimeS: 13,
                 texture: bundles.skyBackground.cloud1,
                 yAnchor: .5,
-                yRelativePosition: 1 / 2
+                yRelativePosition: 1 / 3,
+                spriteTransformer: sprite => {
+                    sprite.alpha = .7;
+                    sprite.scale = { x: .9, y: .9 }
+                    return sprite
+                }
+            },
+            {
+                screenTimeS: 11,
+                texture: bundles.skyBackground.mountain1,
+                yAnchor: .5,
+                yRelativePosition: 1 / 3
+            },
+            {
+                screenTimeS: 9,
+                texture: bundles.skyBackground.mountain2,
+                yAnchor: .5,
+                yRelativePosition: 1 / 3
+            },
+            {
+                screenTimeS: 8,
+                texture: bundles.skyBackground.mountain3,
+                yAnchor: .5,
+                yRelativePosition: 1 / 3
+            },
+            {
+                screenTimeS: 7,
+                texture: bundles.skyBackground.mountain4,
+                yAnchor: .5,
+                yRelativePosition: 1 / 3
+            },
+            {
+                screenTimeS: 6,
+                texture: bundles.skyBackground.cloud2,
+                yAnchor: .5,
+                yRelativePosition: 1 / 4,
+                spriteTransformer: sprite => {
+                    sprite.alpha = .8;
+                    sprite.scale = { x: .9, y: .9 }
+                    return sprite
+                }
+            },
+            {
+                screenTimeS: 5,
+                texture: bundles.skyBackground.cloud3,
+                yAnchor: .5,
+                yRelativePosition: 1 / 2.5,
+                spriteTransformer: sprite => {
+                    sprite.alpha = .6;
+                    return sprite
+                }
             }
         ]
     })
