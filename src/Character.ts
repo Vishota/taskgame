@@ -1,3 +1,7 @@
+/**
+ * bug: pits 1 block wide (and any in which the blocks do not have time to fall) do not work correctly for now
+ */
+
 import gsap, { Power2 } from "gsap";
 import { Container, DisplayObject, Sprite, Texture } from "pixi.js"
 
@@ -49,13 +53,18 @@ export default class Character {
             this.animatedDrop()
         }
     }
-    collide(height: number) {
+    collide(height: number, currentColumn: Container) {
         if (this._height < height) {
             console.log('rising', this._height, height);
             
             for(let i = this._height; i < height; i++) {
                 // bug: if block is destroyed while falling, game freezes
-                if(this.blocks.shift()?.destroy() === undefined) this.onGameOver();
+                const shifted = this.blocks.shift()
+                if(!shifted) {
+                    this.onGameOver();
+                    return
+                }
+                currentColumn.addChild(shifted)
             }
     
             this._height = height

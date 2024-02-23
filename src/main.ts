@@ -1,6 +1,6 @@
 import Game from './Game'
 import App from './App';
-import { Application, Assets, Container, DisplayObject, Sprite } from 'pixi.js';
+import { Assets, Container, Sprite } from 'pixi.js';
 import Level from './Level';
 import assets from './assets'
 import Character from './Character';
