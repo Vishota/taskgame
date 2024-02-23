@@ -28,6 +28,7 @@ export default async () => {
             //     blocks.push(block)
             // }
             return blocks
-        }
+        },
+        background: bundles.skyBackground.sky
     }))
 }

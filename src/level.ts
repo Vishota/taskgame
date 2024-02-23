@@ -1,4 +1,4 @@
-import { Application, Container, DisplayObject, Sprite } from "pixi.js";
+import { Application, Container, DisplayObject, Sprite, Texture } from "pixi.js";
 import Loadable from "./Loadable";
 import App from './App';
 
@@ -6,7 +6,8 @@ type BlocksGenerator = (container: Container) => Sprite[];
 type LevelSettings = {
     generator: BlocksGenerator,
     characterLeftBlocksOffset: number,
-    blockSize: number
+    blockSize: number,
+    background: Texture
 }
 
 export default class Level implements Loadable {
@@ -41,9 +42,11 @@ export default class Level implements Loadable {
         console.log('loading');
         
         this.app = app
-        //this.blockSize = this.app.pixiApplication.renderer.width / (this.settings.blocksOnScreen + 0.5)
+        this.addBackground()
         this.spawnGroundContainer()
-        
+
+        const background = this.settings.background
+
         this.fill(Math.ceil(this.app.pixiApplication.renderer.width / this.settings.blockSize));
     }
 
@@ -69,5 +72,19 @@ export default class Level implements Loadable {
         this.stageElements.ground.x = 0;
         this.stageElements.ground.y = this.app.pixiApplication.renderer.height + this.settings.blockSize / 2
         this.app.pixiApplication.stage.addChild(this.stageElements.ground)
+    }
+    private addBackground() {
+        const background = new Sprite(this.settings.background)
+        background.x = background.y = 0
+    
+        background.height = window.innerHeight;
+        background.width = window.innerWidth;
+    
+        window.addEventListener('resize', () => {
+            background.height = window.innerHeight;
+            background.width = window.innerWidth;
+        })
+    
+        this.app.pixiApplication.stage.addChild(background)
     }
 }
