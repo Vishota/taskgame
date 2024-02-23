@@ -19,7 +19,7 @@ export default async () => {
         blockSize,
         blockTexture: bundles.ground.gold,
         characterTexture: bundles.characters.sheep,
-        dropDelay: .1,
+        dropDelay: .05,
         dropTime: .3,
         initialHeight: maxBlocks + 1,
         maxBlocks

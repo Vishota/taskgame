@@ -94,9 +94,11 @@ export default class Character {
     }
 
     private animatedDrop() {
-        let onAnimationCompleted: (whatever: any) => any
-        this.animationRunning = Promise.all([this.animationRunning, new Promise(r => onAnimationCompleted = r)])
+        let animationPromises: Promise<any>[] = []
         this.blocks.forEach((block, i) => {
+            let currentAnimationCompleted: (whatever: any) => any;
+            const animationPromise = new Promise(r => { currentAnimationCompleted = r })
+            animationPromises.push(animationPromise)
             setTimeout(() => {
                 gsap.to(block, {
                     y: -this.settings.blockSize * (i + this._height),
@@ -104,12 +106,18 @@ export default class Character {
                     duration: this.settings.dropTime,
                     stagger: {
                         onComplete: () => {
-                            onAnimationCompleted(0)
+                            console.log(currentAnimationCompleted);
+
+                            currentAnimationCompleted(0)
                         }
                     }
                 })
-            }, i * this.settings.dropDelay)
+            }, i * this.settings.dropDelay * 1000)
+            console.log(i * this.settings.dropDelay);
+
+
         })
+        this.animationRunning = Promise.all([this.animationRunning, ...animationPromises])
     }
     private onGameOver() {
         this.gameOverListeners.forEach(listener => listener())
