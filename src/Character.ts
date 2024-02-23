@@ -1,0 +1,77 @@
+import gsap, { Power2 } from "gsap";
+import { Container, DisplayObject, Sprite, Texture } from "pixi.js"
+
+type CharacterSettings = {
+    characterTexture: Texture,
+    blockTexture: Texture,
+    blockSize: number,
+    dropTime: number,
+    dropDelay: number,
+    initialHeight: number,
+    maxBlocks: number
+}
+
+export default class Character {
+    private _container: Container
+    private settings: CharacterSettings;
+    private _height: number;
+    private blocks: DisplayObject[] = [];
+    private gameOverListeners: (() => any)[] = []
+
+    constructor(settings: CharacterSettings) {
+        this._container = new Container
+        this.settings = settings
+
+        this._height = settings.initialHeight
+    }
+
+    addBlock() {
+        const block = new Sprite(this.settings.blockTexture)
+        block.height = block.width = this.settings.blockSize
+        block.anchor.y = 1
+        block.y = -this.settings.blockSize * (this.blocks.length + this._height)
+        this._container.addChild(block)
+        this.blocks.push(block)
+    }
+    subsscribeOnGameOver(listener: () => any) {
+        this.gameOverListeners.push(listener);
+    }
+
+    get container() {
+        return this._container
+    }
+    moveToHeight(height: number) {
+        if (height == this._height) return
+        if (this._height > height) {
+            console.log('falling', this._height, height);
+            
+            this._height = height
+            this.animatedDrop()
+        }
+        if (this._height < height) {
+            console.log('rising', this._height, height);
+            
+            for(let i = this._height; i < height; i++) {
+                if(this.blocks.shift()?.destroy() === undefined) this.onGameOver();
+            }
+
+            this._height = height
+            // set character y also
+        }
+    }
+
+    private animatedDrop() {
+        this.blocks.forEach((block, i) => {
+            setTimeout(() => {
+                gsap.to(block, {
+                    y: -this.settings.blockSize * (i + this._height),
+                    ease: Power2.easeInOut,
+                    duration: this.settings.dropTime
+                })
+            }, i * this.settings.dropDelay)
+        })
+    }
+    private onGameOver() {
+        this.gameOverListeners.forEach(listener => listener())
+    }
+}

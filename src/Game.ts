@@ -14,6 +14,10 @@ export default class Game {
         target.load(this._app)
     }
 
+    get app() {
+        return this._app;
+    }
+
     private useGsapTicker() {
         this._app.pixiApplication.ticker.stop()
         gsap.ticker.add(() => {

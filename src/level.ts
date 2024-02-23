@@ -2,6 +2,8 @@ import { Application, Container, DisplayObject, Sprite, Texture } from "pixi.js"
 import Loadable from "./Loadable";
 import App from './App';
 import gsap from 'gsap'
+import Character from './Character';
+import { initCharacter } from '../src0/levelTools/character';
 
 type BlocksGenerator = (container: Container) => Sprite[];
 type LevelSettings = {
@@ -9,63 +11,80 @@ type LevelSettings = {
     characterLeftBlocksOffset: number,
     blockSize: number,
     background: Texture,
-    secondsForBlock: number
+    secondsForBlock: number,
+    character: Character
 }
 
 export default class Level implements Loadable {
     private app?: App;
-    
-    private settings: LevelSettings;
-    
+
+    private readonly settings: LevelSettings;
+
     private stageElements: {
         blocks: DisplayObject[][],
         columns: Container[],
         ground: Container
     } = {
-        blocks: [],
-        columns: [],
-        ground: new Container
-    }
+            blocks: [],
+            columns: [],
+            ground: new Container
+        }
 
     private movement?: ReturnType<typeof gsap.to>;
 
     constructor(settings: LevelSettings) {
         this.settings = settings
-        setInterval(() => console.log(this.app?.pixiApplication.stage), 1000)
     }
 
     fill(minCount: number) {
         // filling with 1 extra block 
         while (this.stageElements.columns.length <= minCount) {
-            console.log('asdsdds', minCount);
             this.spawnGroundColumn();
         }
     }
 
     load(app: App) {
-        console.log('loading');
-        
         this.app = app
-        
+
         this.addBackground()
+        this.initCharacter()
         this.spawnGroundContainer()
 
         const background = this.settings.background
 
         this.fill(Math.ceil(this.app.pixiApplication.renderer.width / this.settings.blockSize));
         this.initMovement()
+
+        window.addEventListener('click', this.onClickAuxiliary)
     }
-    
+    unload() {
+        // here must be destroyed all stage elements
+
+        window.removeEventListener('click', this.onClickAuxiliary)
+    }
+
     start() {
         this.movement?.resume()
     }
     stop() {
         this.movement?.pause()
     }
-    
+
+    private initCharacter() {
+        this.app?.pixiApplication.stage.addChild(this.settings.character.container)
+        this.settings.character.container.x = this.settings.characterLeftBlocksOffset * this.settings.blockSize
+        this.settings.character.container.y = this.app?.pixiApplication.renderer.height || 0 + this.settings.blockSize / 2
+    }
+    private onClickAuxiliary = () => { this.onClick() };
+    private onClick() {
+        this.settings.character.addBlock()
+    }
+    private onMoved() {
+        this.settings.character.moveToHeight(this.stageElements.columns[this.settings.characterLeftBlocksOffset].children.length)
+    }
     private initMovement() {
         this.move()
-        //this.stop()
+        this.stop()
     }
     private move() {
         this.movement = gsap.to(this.stageElements.ground, {
@@ -74,19 +93,18 @@ export default class Level implements Loadable {
             ease: 'none',
             stagger: {
                 onComplete: () => {
-                    console.log('completed');
                     this.stageElements.ground.children.shift()
                     this.stageElements.columns.shift()
                     this.spawnGroundColumn()
                     this.move()
+                    this.onMoved()
                 }
             }
         });
     }
     private spawnedColumnsCount = 0
     private spawnGroundColumn() {
-        console.log('Spawning ground column');
-        
+
         const container = new Container();
         const generatedBlocks = this.settings.generator(container)
         this.stageElements.blocks.push([])
@@ -109,15 +127,15 @@ export default class Level implements Loadable {
     private addBackground() {
         const background = new Sprite(this.settings.background)
         background.x = background.y = 0
-    
+
         background.height = window.innerHeight;
         background.width = window.innerWidth;
-    
+
         window.addEventListener('resize', () => {
             background.height = window.innerHeight;
             background.width = window.innerWidth;
         })
-    
+
         this.app?.pixiApplication.stage.addChild(background)
     }
 }
