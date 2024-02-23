@@ -74,6 +74,10 @@ export default class Level implements Loadable {
         this.app?.pixiApplication.stage.addChild(this.settings.character.container)
         this.settings.character.container.x = this.settings.characterLeftBlocksOffset * this.settings.blockSize
         this.settings.character.container.y = this.app?.pixiApplication.renderer.height || 0 + this.settings.blockSize / 2
+        this.settings.character.subsscribeOnGameOver(()=>{
+            // alert('Game Over')
+            // document.location.reload()
+        })
     }
     private onClickAuxiliary = () => { this.onClick() };
     private onClick() {

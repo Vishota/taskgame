@@ -2,7 +2,7 @@
  * bug: pits 1 block wide (and any in which the blocks do not have time to fall) do not work correctly for now
  */
 
-import gsap, { Power2 } from "gsap";
+import gsap, { Power2, Elastic } from "gsap";
 import { Container, DisplayObject, Sprite, Texture, ColorMatrixFilter } from "pixi.js"
 
 type CharacterSettings = {
@@ -20,13 +20,14 @@ export default class Character {
     private settings: CharacterSettings;
     private _height: number;
     private blocks: DisplayObject[] = [];
+    private character = new Container();
     private gameOverListeners: (() => any)[] = []
     private animationRunning = new Promise(r => { r(1) })
 
     constructor(settings: CharacterSettings) {
         this._container = new Container
         this.settings = settings
-
+        this.initCharacter()
         this._height = settings.initialHeight
     }
 
@@ -37,7 +38,9 @@ export default class Character {
             block.anchor.y = 1
             block.y = -this.settings.blockSize * (this.blocks.length + this._height)
             this._container.addChild(block)
+            gsap.fromTo(block, { height: 0 }, { height: this.settings.blockSize, duration: .3, ease: Elastic.easeOut })
             this.blocks.push(block)
+            this.updateCharacterPosition()
         })
     }
     subsscribeOnGameOver(listener: () => any) {
@@ -48,22 +51,20 @@ export default class Character {
         return this._container
     }
     moveToHeight(height: number) {
+        this.updateCharacterPosition()
         if (height == this._height) return
         if (this._height > height) {
-            console.log('falling', this._height, height);
-
             this._height = height
             this.animatedDrop()
         }
     }
     collide(height: number, currentColumn: Container) {
         if (this._height < height) {
-            console.log('rising', this._height, height);
-
             for (let i = this._height; i < height; i++) {
                 // bug: if block is destroyed while falling, game freezes
                 const shifted = this.blocks.shift()
                 if (!shifted) {
+                    console.log('game over :(');
                     this.onGameOver();
                     return
                 }
@@ -88,14 +89,13 @@ export default class Character {
             }
 
             this._height = height
-            // set character y also
         }
 
     }
 
     private animatedDrop() {
-        let animationPromises: Promise<any>[] = []
-        this.blocks.forEach((block, i) => {
+        let animationPromises: Promise<any>[] = [];
+        ([...this.blocks, this.character]).forEach((block, i) => {
             let currentAnimationCompleted: (whatever: any) => any;
             const animationPromise = new Promise(r => { currentAnimationCompleted = r })
             animationPromises.push(animationPromise)
@@ -106,20 +106,40 @@ export default class Character {
                     duration: this.settings.dropTime,
                     stagger: {
                         onComplete: () => {
-                            console.log(currentAnimationCompleted);
-
                             currentAnimationCompleted(0)
                         }
                     }
                 })
             }, i * this.settings.dropDelay * 1000)
-            console.log(i * this.settings.dropDelay);
-
-
         })
         this.animationRunning = Promise.all([this.animationRunning, ...animationPromises])
     }
+    private initCharacter() {
+        const sprite = new Sprite(this.settings.characterTexture)
+        console.log(this.settings.characterTexture);
+        
+        sprite.anchor.y = 1
+        sprite.height = sprite.width = this.settings.blockSize
+        gsap.fromTo(sprite, {
+            y: 0
+        }, {
+            y: -this.settings.blockSize / 5,
+            repeat: -1,
+            yoyo: true,
+            duration: .2
+        })
+        this.character.addChild(sprite)
+        this.container.addChild(this.character)
+        console.log(this.character);
+    }
     private onGameOver() {
         this.gameOverListeners.forEach(listener => listener())
+    }
+    private updateCharacterPosition() {
+        gsap.to(this.character, {
+            y: -this.settings.blockSize * (this.blocks.length + this._height),
+            ease: 'none',
+            duration: .02
+        })
     }
 }
