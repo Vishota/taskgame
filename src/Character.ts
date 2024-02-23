@@ -21,6 +21,7 @@ export default class Character {
     private _height: number;
     private blocks: DisplayObject[] = [];
     private gameOverListeners: (() => any)[] = []
+    private animationRunning = new Promise(r => { r(1) })
 
     constructor(settings: CharacterSettings) {
         this._container = new Container
@@ -30,12 +31,14 @@ export default class Character {
     }
 
     addBlock() {
-        const block = new Sprite(this.settings.blockTexture)
-        block.height = block.width = this.settings.blockSize
-        block.anchor.y = 1
-        block.y = -this.settings.blockSize * (this.blocks.length + this._height)
-        this._container.addChild(block)
-        this.blocks.push(block)
+        this.animationRunning.then(() => {
+            const block = new Sprite(this.settings.blockTexture)
+            block.height = block.width = this.settings.blockSize
+            block.anchor.y = 1
+            block.y = -this.settings.blockSize * (this.blocks.length + this._height)
+            this._container.addChild(block)
+            this.blocks.push(block)
+        })
     }
     subsscribeOnGameOver(listener: () => any) {
         this.gameOverListeners.push(listener);
@@ -91,12 +94,19 @@ export default class Character {
     }
 
     private animatedDrop() {
+        let onAnimationCompleted: (whatever: any) => any
+        this.animationRunning = Promise.all([this.animationRunning, new Promise(r => onAnimationCompleted = r)])
         this.blocks.forEach((block, i) => {
             setTimeout(() => {
                 gsap.to(block, {
                     y: -this.settings.blockSize * (i + this._height),
                     ease: Power2.easeInOut,
-                    duration: this.settings.dropTime
+                    duration: this.settings.dropTime,
+                    stagger: {
+                        onComplete: () => {
+                            onAnimationCompleted(0)
+                        }
+                    }
                 })
             }, i * this.settings.dropDelay)
         })
