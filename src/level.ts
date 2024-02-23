@@ -3,11 +3,16 @@ import Loadable from "./Loadable";
 import App from './App';
 import gsap from 'gsap'
 import Character from './Character';
-import { initCharacter } from '../src0/levelTools/character';
 
 type BlocksGenerator = (container: Container) => Sprite[];
 type LevelSettings = {
     generator: BlocksGenerator,
+    parallaxObjects?: {
+        texture: Texture,
+        screenTimeS: number,
+        yRelativePosition: number,
+        yAnchor: number
+    }[]
     characterLeftBlocksOffset: number,
     blockSize: number,
     background: Texture,
@@ -47,6 +52,7 @@ export default class Level implements Loadable {
         this.app = app
 
         this.addBackground()
+        this.initParallax()
         this.initCharacter()
         this.spawnGroundContainer()
 
@@ -55,8 +61,10 @@ export default class Level implements Loadable {
         this.fill(Math.ceil(this.app.pixiApplication.renderer.width / this.settings.blockSize));
         this.initMovement()
 
+
         window.addEventListener('click', this.onClickAuxiliary)
     }
+
     unload() {
         // here must be destroyed all stage elements
 
@@ -70,11 +78,28 @@ export default class Level implements Loadable {
         this.movement?.pause()
     }
 
+    private initParallax() {
+        if (!this.settings.parallaxObjects) return
+        this.settings.parallaxObjects.forEach(p => {
+            const sprite = new Sprite(p.texture)
+            sprite.anchor.y = p.yAnchor
+            sprite.y = (this.app?.pixiApplication.renderer.height || 0) * p.yRelativePosition
+            gsap.fromTo(sprite, {
+                x: this.app?.pixiApplication.renderer.width
+            }, {
+                x: -sprite.width,
+                ease: 'none',
+                duration: p.screenTimeS,
+                repeat: -1
+            })
+            this.app?.pixiApplication.stage.addChild(sprite)
+        })
+    }
     private initCharacter() {
         this.app?.pixiApplication.stage.addChild(this.settings.character.container)
         this.settings.character.container.x = this.settings.characterLeftBlocksOffset * this.settings.blockSize
         this.settings.character.container.y = this.app?.pixiApplication.renderer.height || 0 + this.settings.blockSize / 2
-        this.settings.character.subsscribeOnGameOver(()=>{
+        this.settings.character.subsscribeOnGameOver(() => {
             alert('Game Over')
             document.location.reload()
         })

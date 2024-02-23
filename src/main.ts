@@ -22,7 +22,7 @@ export default async () => {
         dropDelay: .05,
         dropTime: .3,
         initialHeight: maxBlocks + 1,
-        maxBlocks
+        maxBlocks,
     })
 
     const level = new Level({
@@ -32,7 +32,7 @@ export default async () => {
             const blocks: Sprite[] = [];
             blocks.push(new Sprite(bundles.ground.dirt2))
             blocks.push(new Sprite(bundles.ground.dirt2))
-            if(Math.random()>.8) {
+            if (Math.random() > .8) {
                 blocks.push(new Sprite(bundles.ground.dirt1))
                 blocks.push(new Sprite(bundles.ground.dirt1))
                 blocks.push(new Sprite(bundles.ground.dirt2))
@@ -42,7 +42,15 @@ export default async () => {
         },
         background: bundles.skyBackground.sky,
         secondsForBlock: .5,
-        character
+        character,
+        parallaxObjects: [
+            {
+                screenTimeS: 2,
+                texture: bundles.skyBackground.cloud1,
+                yAnchor: .5,
+                yRelativePosition: 1 / 2
+            }
+        ]
     })
 
     game.load(level)
