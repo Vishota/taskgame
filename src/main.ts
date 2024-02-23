@@ -38,11 +38,6 @@ export default async () => {
                 blocks.push(new Sprite(bundles.ground.dirt2))
                 blocks.push(new Sprite(bundles.ground.dirt2))
             }
-            // for (let i = 0; i < 3; i++) {
-            //     const block = new Sprite(bundles.ground.dirt1);
-            //     block.x = 0;
-            //     blocks.push(block)
-            // }
             return blocks
         },
         background: bundles.skyBackground.sky,

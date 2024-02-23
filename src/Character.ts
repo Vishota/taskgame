@@ -48,16 +48,20 @@ export default class Character {
             this._height = height
             this.animatedDrop()
         }
+    }
+    collide(height: number) {
         if (this._height < height) {
             console.log('rising', this._height, height);
             
             for(let i = this._height; i < height; i++) {
+                // bug: if block is destroyed while falling, game freezes
                 if(this.blocks.shift()?.destroy() === undefined) this.onGameOver();
             }
-
+    
             this._height = height
             // set character y also
         }
+
     }
 
     private animatedDrop() {

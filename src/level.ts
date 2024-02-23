@@ -80,7 +80,9 @@ export default class Level implements Loadable {
         this.settings.character.addBlock()
     }
     private onMoved() {
+        // moving to current height and colliding with the next one
         this.settings.character.moveToHeight(this.stageElements.columns[this.settings.characterLeftBlocksOffset].children.length)
+        this.settings.character.collide(this.stageElements.columns[this.settings.characterLeftBlocksOffset + 1].children.length)
     }
     private initMovement() {
         this.move()
