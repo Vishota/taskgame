@@ -83,7 +83,7 @@ export default class Level implements Loadable {
         if (!this.settings.parallaxObjects) return
         this.settings.parallaxObjects.forEach(p => {
             let sprite = new Sprite(p.texture)
-            if(p.spriteTransformer) sprite = p.spriteTransformer(sprite)
+            if (p.spriteTransformer) sprite = p.spriteTransformer(sprite)
             sprite.anchor.y = p.yAnchor
             sprite.y = (this.app?.pixiApplication.renderer.height || 0) * p.yRelativePosition
             gsap.fromTo(sprite, {
@@ -102,6 +102,7 @@ export default class Level implements Loadable {
         this.settings.character.container.x = this.settings.characterLeftBlocksOffset * this.settings.blockSize
         this.settings.character.container.y = this.app?.pixiApplication.renderer.height || 0 + this.settings.blockSize / 2
         this.settings.character.subsscribeOnGameOver(() => {
+            this.stop()
             alert('Game Over')
             document.location.reload()
         })
@@ -143,10 +144,11 @@ export default class Level implements Loadable {
         this.stageElements.ground.addChild(container)
         container.x = this.spawnedColumnsCount++ * this.settings.blockSize
         generatedBlocks.forEach((block, i) => {
-            block.y = - i * this.settings.blockSize
-            block.x = 0
+            block.y = - i * this.settings.blockSize + block.y
+            block.x = 0 + block.x
             block.anchor.y = 1
-            block.height = block.width = this.settings.blockSize
+            block.width = this.settings.blockSize * block.scale.x
+            block.height = this.settings.blockSize * block.scale.y
             container.addChild(block)
         })
         this.stageElements.columns.push(container)

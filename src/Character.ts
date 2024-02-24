@@ -32,6 +32,7 @@ export default class Character {
     }
 
     addBlock() {
+        if(this.blocks.length + this._height >= this.settings.maxBlocks - 1) return
         this.animationRunning.then(() => {
             const block = new Sprite(this.settings.blockTexture)
             block.height = block.width = this.settings.blockSize
@@ -77,6 +78,8 @@ export default class Character {
                 ];
                 currentColumn.addChild(shifted)
                 shifted.filters = [filter]
+                shifted.zIndex = -1
+                shifted.parent.sortChildren()
                 gsap.to(filter.matrix, {
                     4: 0,
                     9: 0,
