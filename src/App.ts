@@ -1,23 +1,23 @@
 import { Application } from "pixi.js";
 
 export default class App {
-    private _app: Application
+    private app: Application
     constructor() {
-        this._app = new Application()
-        this._appendCanvas()
-        this._applyResize()
+        this.app = new Application()
+        this.appendCanvas()
+        this.applyResize()
     }
     get pixiApplication() {
-        return this._app
+        return this.app
     }
 
-    private _appendCanvas() {
-        document.body.appendChild(this._app.view as any);
+    private appendCanvas() {
+        document.body.appendChild(this.app.view as any);
     }
-    private _applyResize () {
-        this._app.renderer.resize(window.innerWidth, window.innerHeight)
+    private applyResize() {
+        this.app.renderer.resize(window.innerWidth, window.innerHeight)
         window.addEventListener('resize', (ev) => {
-            this._app.renderer.resize(window.innerWidth, window.innerHeight)
+            this.app.renderer.resize(window.innerWidth, window.innerHeight)
         })
     }
 }

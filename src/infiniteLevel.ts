@@ -12,8 +12,8 @@ const createGenerator = (bundle: any) => {
         { weight: 1, value: [4, 4, 4, 4, 4] },
         { weight: 1, value: [3, 3, 3] },
         { weight: .3, value: [4, 4, 6, 3, 3, 3, 3] },
-        { weight: .5, value: [7, 6, 5, 4, 3, 2, 1, 1, 1] },
-        { weight: .5, value: [7, 6, 5, 4, 3, 2, 1, 1, 1].reverse() }
+        { weight: .5, value: [1, 1, 1, 2, 3, 4, 5, 6, 7, 1, 1, 1, 1, 1] },
+        { weight: .1, value: [6, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1, 1] }
     ])
 
     const generator: BlocksGenerator = () => {

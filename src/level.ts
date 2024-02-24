@@ -3,6 +3,7 @@ import Loadable from "./Loadable";
 import App from './App';
 import gsap from 'gsap'
 import Character from './Character';
+import main from "./main";
 
 export type BlocksGenerator = (container: Container) => Sprite[];
 type LevelSettings = {
@@ -29,11 +30,13 @@ export default class Level implements Loadable {
     private stageElements: {
         blocks: DisplayObject[][],
         columns: Container[],
-        ground: Container
+        ground: Container,
+        background: Container
     } = {
             blocks: [],
             columns: [],
-            ground: new Container
+            ground: new Container,
+            background: new Container
         }
 
     private movement?: ReturnType<typeof gsap.to>;
@@ -42,6 +45,9 @@ export default class Level implements Loadable {
         this.settings = settings
     }
 
+    fillScreen() {
+        this.fill(Math.ceil(this.app?.pixiApplication.renderer.width || 0 / this.settings.blockSize));
+    }
     fill(minCount: number) {
         // filling with 1 extra block 
         while (this.stageElements.columns.length <= minCount) {
@@ -52,6 +58,7 @@ export default class Level implements Loadable {
     load(app: App) {
         this.app = app
 
+        this.applyResize()
         this.addBackground()
         this.initParallax()
         this.initCharacter()
@@ -59,7 +66,7 @@ export default class Level implements Loadable {
 
         const background = this.settings.background
 
-        this.fill(Math.ceil(this.app.pixiApplication.renderer.width / this.settings.blockSize));
+        this.fillScreen()
         this.initMovement()
 
 
@@ -165,11 +172,12 @@ export default class Level implements Loadable {
         background.height = window.innerHeight;
         background.width = window.innerWidth;
 
-        window.addEventListener('resize', () => {
-            background.height = window.innerHeight;
-            background.width = window.innerWidth;
-        })
-
         this.app?.pixiApplication.stage.addChild(background)
+    }
+    private lastSize = { width: window.innerWidth, height: window.innerHeight };
+    private applyResize() {
+        window.addEventListener('resize', () => {
+            window.location.reload()
+        })
     }
 }
