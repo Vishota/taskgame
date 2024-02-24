@@ -4,6 +4,7 @@ import { Assets, Container, Sprite } from 'pixi.js';
 import Level from './Level';
 import assets from './assets'
 import Character from './Character';
+import infiniteLevel from './infiniteLevel'
 
 export default async () => {
     const app = new App();
@@ -19,8 +20,8 @@ export default async () => {
         blockSize,
         blockTexture: bundles.ground.gold,
         characterTexture: bundles.characters.sheep,
-        dropDelay: .05,
-        dropTime: .3,
+        dropDelay: .03,
+        dropTime: .2,
         initialHeight: maxBlocks + 1,
         maxBlocks,
     })
@@ -28,20 +29,9 @@ export default async () => {
     const level = new Level({
         blockSize: blockSize,
         characterLeftBlocksOffset: 3,
-        generator: (container: Container) => {
-            const blocks: Sprite[] = [];
-            blocks.push(new Sprite(bundles.ground.dirt2))
-            blocks.push(new Sprite(bundles.ground.dirt2))
-            if (Math.random() > .8) {
-                blocks.push(new Sprite(bundles.ground.dirt1))
-                blocks.push(new Sprite(bundles.ground.dirt1))
-                blocks.push(new Sprite(bundles.ground.dirt2))
-                blocks.push(new Sprite(bundles.ground.dirt2))
-            }
-            return blocks
-        },
+        generator: infiniteLevel(bundles.ground),
         background: bundles.skyBackground.sky,
-        secondsForBlock: .5,
+        secondsForBlock: .3,
         character,
         parallaxObjects: [
             {

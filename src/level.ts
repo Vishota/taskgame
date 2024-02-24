@@ -4,7 +4,7 @@ import App from './App';
 import gsap from 'gsap'
 import Character from './Character';
 
-type BlocksGenerator = (container: Container) => Sprite[];
+export type BlocksGenerator = (container: Container) => Sprite[];
 type LevelSettings = {
     generator: BlocksGenerator,
     parallaxObjects?: {
